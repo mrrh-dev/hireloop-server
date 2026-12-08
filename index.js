@@ -1,7 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import 'dotenv/config';
-import { MongoClient } from 'mongodb';
+import { MongoClient, ObjectId } from 'mongodb';
 
 const app = express();
 const port = process.env.PORT || 5000;
@@ -39,6 +39,20 @@ app.post('/jobs', async (req, res) => {
   const result = await jobs.insertOne(data);
   res.send(result);
 });
+
+app.get('/jobs', async (req, res) => {
+  const cursor = jobs.find({});
+  const result = await cursor.toArray();
+  res.send(result);
+});
+
+app.delete('/jobs/:id', async (req, res) => {
+  const id = req.params.id;
+  const query = { _id: new ObjectId(id) };
+  const result = await jobs.deleteOne(query);
+  res.send(result);
+});
+
 app.listen(port, () => {
   console.log(`server is running on port ${port}`);
 });
